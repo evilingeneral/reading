@@ -20,7 +20,6 @@ button,label,summary,.mute{text-transform:lowercase}
 h1{overflow-wrap:anywhere}
 h3{font-size:.85rem;font-weight:600;color:var(--mute);text-transform:lowercase;margin:0 0 6px}
 .headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.headrow h2{margin:0}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:24px}
 .box{border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .spot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);text-transform:lowercase}
 .spot:last-child{border:0}.spot b{display:block}
@@ -30,8 +29,6 @@ h3{font-size:.85rem;font-weight:600;color:var(--mute);text-transform:lowercase;m
 .drop>div{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;width:140px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002}
 .drop>div button{display:flex;align-items:center;gap:8px;border:0;padding:7px 10px;font-size:.9rem}
 .drop>div button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.four{grid-template-columns:1fr 1fr}
-@media(max-width:600px){.duo{grid-template-columns:1fr}}
 .serif,.big{font:400 2.4rem/1.1 'Instrument Serif',serif;margin:0}
 .big{font-size:3rem}
 .mute{color:var(--mute);font-size:.9rem;margin:4px 0}
@@ -74,6 +71,28 @@ aside .stack{display:none}
 #dock button{width:auto;pointer-events:auto;background:var(--acc);color:var(--on);border:0;border-radius:30px;padding:11px 20px}
 #toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 [hidden]{display:none!important}
+section{min-width:0}
+#blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.block{border:1px solid var(--line);border-radius:14px;padding:18px}
+.block[data-block=budget]{grid-column:1/-1}
+#budgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.env{--k:#c9663f;border-radius:12px;padding:14px;border-top:5px solid var(--k);background:color-mix(in srgb,var(--k) 10%,transparent)}
+.c-ride{--k:#3a78a8}.c-me{--k:#86507a}.c-save{--k:#4d7a5a}
+.env h3{display:flex;align-items:center;gap:8px;color:var(--ink)}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--k,currentColor);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cats{grid-template-columns:1fr 1fr}.cats button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px}
+dialog .drop summary{display:inline-block;margin-bottom:8px}
+dialog .drop>div{position:static;width:auto;box-shadow:none;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+dialog .drop>div button{width:auto;border:1px solid var(--line);border-radius:30px;margin:0}
+dialog .drop>div button::before{content:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#arrange{float:right}.grip{display:none}
+.arranging .block{border:1.5px dashed var(--acc)}
+.arranging .block>*{pointer-events:none}
+.arranging .grip{display:block;pointer-events:auto;touch-action:none;cursor:grab;text-align:center;color:var(--acc);margin:-8px 0 10px;user-select:none}
+.dragging{opacity:.5}
+.spark{position:fixed;left:50%;top:45%;width:10px;height:10px;border-radius:3px;z-index:9;pointer-events:none}
+@media(max-width:600px){#blocks{grid-template-columns:minmax(0,1fr)}.block{padding:14px}}
 </style>
 </head>
 <body>
@@ -83,12 +102,13 @@ aside .stack{display:none}
 <div style="margin-top:24px"><button id="custom">customize</button></div>
 </aside>
 <div class="sheet">
-  <header><div class="mute"><span id="hello"></span><span id="who"></span></div><h1 id="title">budget</h1></header>
-  <section><div class="headrow"><h2>Your budget</h2><button class="small" id="move">⇄ move money</button></div><div id="budgets"></div></section>
-  <section><h2>History</h2><ul id="list"></ul><button class="small" id="more" style="margin-top:12px">show all</button></section>
-  <div class="duo">
-    <div class="box"><h2>Savings</h2><div class="big" id="savings"></div><div id="goal"></div><button class="dash" id="deposit" style="margin-top:8px">deposit to savings</button></div>
-    <div class="box"><h2>Where my money is</h2><div id="where"></div></div>
+  <header><button class="small" id="arrange">arrange blocks</button><div class="mute"><span id="hello"></span><span id="who"></span></div><h1 id="title">budget</h1></header>
+  <div id="blocks">
+    <section class="block" data-block="budget"><span class="grip">⠿ drag to move</span><div class="headrow"><h2>Your budget</h2><button class="small" id="move">⇄ move money</button></div><div id="budgets"></div></section>
+    <section class="block" data-block="top"><span class="grip">⠿ drag to move</span><h2>Top spending this month</h2><div id="top"></div></section>
+    <section class="block" data-block="history"><span class="grip">⠿ drag to move</span><h2>History</h2><ul id="list"></ul><button class="small" id="more" style="margin-top:12px">show all</button></section>
+    <section class="block" data-block="savings"><span class="grip">⠿ drag to move</span><h2>Savings</h2><div class="big" id="savings"></div><div id="goal"></div><button class="dash" id="deposit" style="margin-top:8px">deposit to savings</button></section>
+    <section class="block" data-block="where"><span class="grip">⠿ drag to move</span><h2>Where my money is</h2><div id="where"></div></section>
   </div>
 </div>
 </main>
@@ -109,7 +129,7 @@ const FIREBASE_CONFIG = {
   appId: "1:774419683232:web:5713bf94efe7750b52b6c5"
 };
 const KEY = 'budgetTracker';
-const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, where:{}, tab:'', heading:''};
+const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, where:{}, tab:'', heading:'', order:[], tags:['food','transportation','grab','social','cats','date','loan']};
 const NAMES = {food:'Food', ride:'Transportation', me:'Personal', save:'Savings', allow:'Allowance', salary:'Salary', gift:'Gift'};
 const CATS = ['food','ride','me','save'];
 const $ = id => document.getElementById(id);
@@ -188,6 +208,27 @@ function add(v, msg) {
 }
 
 // ---- screen ----
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS = {
+  food:svg('M6 3v6a2 2 0 004 0V3M8 3v18M17 21V3c-2 1-3 4-3 8h3'),
+  ride:svg('M7 3h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zM5 11h14M9 14h.01M15 14h.01M8 17l-2 4M16 17l2 4'),
+  me:svg('M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6'),
+  save:svg('M4 7h15a1 1 0 011 1v11H5a1 1 0 01-1-1zM4 7l12-4v4M16 13h.01')
+};
+const AUTO = {food:'food', ride:'transportation'};
+const tagOf = e => e.tag || AUTO[e.cat] || '';
+const tagDrop = sel => `<details class="drop"><summary id="tag" data-value="${esc(sel)}">${esc(sel || 'add a category')}</summary><div>${S.settings.tags.map(t => `<button data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div></details>`;
+let editing = null, drag = null;
+function celebrate() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'), a = Math.random() * 6.28, r = 90 + Math.random() * 170;
+    c.className = 'spark'; c.style.background = ['#4d7a5a','#d4553a','#d6a82f','#3a78a8'][i % 4];
+    document.body.append(c);
+    c.animate([{transform:'none', opacity:1}, {transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r + 140}px) rotate(${r*3}deg)`, opacity:0}], {duration:1100, easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish = () => c.remove();
+  }
+  $('savings').animate([{transform:'scale(1)'}, {transform:'scale(1.25)', color:'#4d7a5a'}, {transform:'scale(1)'}], {duration:700});
+}
 const BANKS = {gcash:'#3a78c2', maribank:'#d9762b', maya:'#3f9a62', cash:'#8a8a8a'};
 
 const OLD = {sage:'#4d7a5a', plum:'#86507a'}; // colours picked in earlier versions
@@ -200,7 +241,7 @@ function card(cat, title) {
   // the bar drains as you spend, and fills red once overspent
   const width = left < 0 ? 100 : Math.min(100, share * 100);
   const trips = cat === 'ride' && left > 0 ? `, ${Math.floor(left / S.settings.fare)} trips left` : '';
-  return `<div><h3>${title}</h3><div class="big ${tone}">${peso(left)}</div>
+  return `<div class="env c-${cat}"><h3>${ICONS[cat]}${title}</h3><div class="big ${tone}">${peso(left)}</div>
     <p class="mute">${left < 0 ? 'overspent from' : 'left of'} ${peso(budget)}${trips}</p>
     <div class="bar ${tone}" role="img" aria-label="${peso(left)} left"><i style="width:${width}%"></i></div>
     <p class="mute">${peso(used)} used${since ? ' since ' + nice(since) : ''}${owed > 0 ? `, ${peso(owed)} overspend deducted` : ''}</p></div>`;
@@ -227,11 +268,17 @@ function render() {
       <details class="drop"><summary${BANKS[at] ? ` style="--c:${BANKS[at]}"` : ''}>${BANKS[at] ? at : 'choose'}</summary>
       <div>${Object.entries(BANKS).map(([n,col]) => `<button style="--c:${col}" data-cat="${c}" data-bank="${n}">${n}</button>`).join('')}</div></details></div>`;
   }).join('');
+  const by = {};
+  S.items.filter(i => !i.type && !i.move && !i.dep && i.date.startsWith(today().slice(0,7)))
+    .forEach(i => { const t = tagOf(i) || 'untagged'; by[t] = round((by[t] || 0) + i.amt); });
+  const top = Object.entries(by).sort((a,b) => b[1] - a[1]).slice(0,3);
+  $('top').innerHTML = top.map(([t,v]) => `<div class="headrow" style="margin:0"><span>${esc(t)}</span><b>${peso(v)}</b></div><div class="bar"><i style="width:${v / top[0][1] * 100}%"></i></div>`).join('') || '<p class="mute">No spending yet this month.</p>';
+  if (!drag) S.settings.order.forEach(k => { const el = $('blocks').querySelector(`[data-block="${k}"]`); if (el && $('blocks').append) $('blocks').append(el); });
   const all = [...S.items].sort((a,b) => order(b, a));
   $('list').innerHTML = all.slice(0, showAll ? all.length : 6).map(e => {
     const f = flow(e);
     const kind = f ? `${NAMES[f.from]} → ${NAMES[f.to]}` : NAMES[e.cat || e.type];
-    return `<li><div>${esc(e.name || kind)}<div class="mute">${kind}, ${nice(e.date)}</div></div><b>${e.type ? '+' : ''}${peso(e.amt)}</b><button class="small" data-del="${esc(e.id)}" aria-label="Delete">✕</button></li>`;
+    return `<li><div>${esc(e.name || kind)}<div class="mute">${kind}${tagOf(e) && tagOf(e) !== kind.toLowerCase() ? ' · ' + esc(tagOf(e)) : ''}, ${nice(e.date)}</div></div><b>${e.type ? '+' : ''}${peso(e.amt)}</b><button class="small" data-edit="${esc(e.id)}" aria-label="Edit">✎</button><button class="small" data-del="${esc(e.id)}" aria-label="Delete">✕</button></li>`;
   }).join('') || '<li class="mute">Nothing logged yet.</li>';
   $('more').hidden = showAll || all.length <= 6;
 }
@@ -250,7 +297,7 @@ const oops = msg => {
 };
 const numField = (id, extra = '') => `<input id="${id}" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="₱0" aria-label="Amount in pesos" ${extra}>`;
 const dateField = `<label for="date">Date</label><input id="date" type="date" value="" max="">`;
-const choices = (attr, list) => `<div class="grid ${list.length === 4 ? 'four' : ''}">${list.map(c => `<button data-${attr}="${c}">${NAMES[c]}</button>`).join('')}</div>`;
+const choices = (attr, list) => `<div class="grid ${list.length === 4 ? 'cats' : ''}">${list.map(c => `<button data-${attr}="${c}">${list.length === 4 ? ICONS[c] : ''}${NAMES[c]}</button>`).join('')}</div>`;
 const saveButton = (kind, text = 'Save & close') => `<p class="mute" id="hint" role="alert"></p><button class="solid" data-save="${kind}">${text}</button>`;
 const withDate = () => { $('date').value = $('date').max = today(); };
 
@@ -258,7 +305,7 @@ const expenseMenu = () => show('Deduct from', choices('spend', CATS));
 const incomeMenu = () => show('What type of income?', choices('income', ['allow','salary','gift']));
 function expenseCard(cat) {
   const trips = cat !== 'ride' ? '' : `<div class="grid">${[1,2].map(n => `<button class="small" data-trips="${n}">${n === 1 ? 'One trip' : 'Round trip'} ${peso(S.settings.fare * n)}</button>`).join('')}</div>`;
-  show(`Deduct from ${NAMES[cat]}`, `${numField('amt')}${trips}<input id="name" placeholder="Name (optional)" aria-label="Name">${dateField}${saveButton(cat)}`, 'expense');
+  show(`Deduct from ${NAMES[cat]}`, `${numField('amt')}${trips}${AUTO[cat] ? '' : tagDrop('')}<input id="name" placeholder="Name (optional)" aria-label="Name">${dateField}${saveButton(cat)}`, 'expense');
   withDate(); $('amt').focus();
 }
 function incomeCard(type) {
@@ -268,6 +315,11 @@ function incomeCard(type) {
     : numField('amt') + dateField;
   show(`${NAMES[type]} received`, amount + saveButton(type, 'Add'), 'income');
   if (type !== 'allow') { withDate(); $('amt').focus(); }
+}
+function editCard(id) {
+  editing = S.items.find(x => x.id === id);
+  const spend = !editing.type && !editing.move && !editing.dep;
+  show('Edit entry', `<input id="name" value="${esc(editing.name || '')}" placeholder="Name" aria-label="Name">${spend ? tagDrop(tagOf(editing)) : ''}${saveButton('edit')}`);
 }
 function moveCard(from, to) {
   const select = (id, label, val) => `<select id="${id}" aria-label="${label}">${CATS.map(c => `<option value="${c}"${c === val ? ' selected' : ''}>${NAMES[c]}</option>`).join('')}</select>`;
@@ -279,6 +331,9 @@ function settingsCard() {
   const field = (k, text) => `<label for="s-${k}">${text}</label>${numField('s-' + k, `data-set="${k}" value="${s[k]}"`)}`;
   show('Customize', `<label for="s-heading">Page heading</label><input id="s-heading" data-text="heading" maxlength="30" value="${esc(s.heading)}" placeholder="budget"><label for="s-tab">Tab title</label><input id="s-tab" data-text="tab" maxlength="40" value="${esc(s.tab)}" placeholder="Budget Tracker">${field('food','Weekly food')}${field('ride','Weekly transportation')}${field('me','Personal from each salary')}${field('fare','Fare per trip')}${field('goal','Yearly savings goal')}
     <p class="mute">New budgets apply the next time you add income.</p>
+    <label for="newtag">Spending categories (tap to remove)</label>
+    <div class="chips">${s.tags.filter(t => !Object.values(AUTO).includes(t)).map(t => `<button class="small" data-untag="${esc(t)}">${esc(t)} ✕</button>`).join('')}</div>
+    <div class="noterow"><input id="newtag" maxlength="20" placeholder="new category"><button class="small" data-addtag>add</button></div>
     <label for="s-color">Accent color</label>
     <div class="noterow"><input id="s-color" type="color" data-color value="${accent()}" style="width:56px;height:44px;padding:4px"><input id="s-hex" data-color maxlength="7" value="${accent()}" aria-label="Hex color"></div>
     <button data-night aria-pressed="${isNight()}" ${isNight() ? 'class="solid"' : ''}>Night mode</button>
@@ -293,19 +348,25 @@ function save(kind) {
   if (loading()) return;
   const s = S.settings;
   if (kind === 'allow') return add({type:kind, amt:s.food + s.ride, food:s.food, ride:s.ride}, () => `Allowance added. Food ${peso(available('food'))}, transportation ${peso(available('ride'))}`);
+  if (kind === 'edit') {
+    const tag = !editing.type && !editing.move && !editing.dep ? {tag:$('tag').dataset.value} : {};
+    put({...editing, name:$('name').value.trim(), ...tag}); return shut();
+  }
   const amt = parseFloat($('amt').value);
   if (!(amt > 0)) return oops('Enter an amount first.');
   if (kind === 'move') {
     const from = $('from').value, to = $('to').value, have = available(from);
     if (from === to) return oops('Pick two different places.');
     if (amt > have) return oops(`${NAMES[from]} is at ${peso(have)}, so you can’t move ${peso(amt)}.`);
-    return add({move:true, from, to, amt}, () => `Moved ${peso(amt)} from ${NAMES[from]} to ${NAMES[to]}`);
+    add({move:true, from, to, amt}, () => to === 'save' ? `🎉 Nice! ${peso(amt)} saved` : `Moved ${peso(amt)} from ${NAMES[from]} to ${NAMES[to]}`);
+    if (to === 'save') setTimeout(celebrate, 180);
+    return;
   }
   const date = $('date').value || today();
   if (kind === 'salary') return add({type:kind, amt, date, budget:Math.min(amt, s.me)}, () => `Salary ${peso(amt)} added`);
   if (kind === 'gift') return add({type:kind, amt, date}, () => `Gift ${peso(amt)} added to savings`);
   if (kind === 'save' && amt > saved()) return oops(`Savings is at ${peso(saved())}, so you can’t take ${peso(amt)}.`);
-  add({cat:kind, amt, date, name:$('name').value.trim()}, () => `Deducted ${peso(amt)} from ${NAMES[kind]}`);
+  add({cat:kind, amt, date, tag:AUTO[kind] || $('tag').dataset.value || '', name:$('name').value.trim()}, () => `Deducted ${peso(amt)} from ${NAMES[kind]}`);
 }
 
 // ---- taps and typing ----
@@ -317,6 +378,11 @@ pop.addEventListener('click', e => {
   if (d.spend) expenseCard(d.spend);
   if (d.income) incomeCard(d.income);
   if (d.save) save(d.save);
+  if (d.tag) { const t = $('tag'); t.dataset.value = t.textContent = d.tag; t.parentNode.open = false; }
+  if ('addtag' in d || d.untag) {
+    const t = $('newtag').value.trim().toLowerCase(), tags = S.settings.tags;
+    if (!loading()) { setSettings({tags:d.untag ? tags.filter(x => x !== d.untag) : t && !tags.includes(t) ? [...tags, t] : tags}); settingsCard(); }
+  }
   if (d.trips && !loading()) {
     const amt = S.settings.fare * d.trips;
     add({cat:'ride', amt, name:'Commute'}, () => `Deducted ${peso(amt)} from Transportation`);
@@ -352,6 +418,29 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.datase
 $('move').onclick = () => moveCard('food', 'ride');
 $('deposit').onclick = () => moveCard('food', 'save');
 $('custom').onclick = settingsCard;
+$('arrange').onclick = () => {
+  const on = $('arrange').textContent === 'arrange blocks';
+  $('arrange').textContent = on ? 'done arranging' : 'arrange blocks';
+  $('blocks').className = on ? 'arranging' : '';
+};
+$('blocks').addEventListener('pointerdown', e => {
+  const grip = e.target.closest('.grip'); if (!grip) return;
+  e.preventDefault(); drag = grip.parentNode; drag.classList.add('dragging');
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (e.clientY < 60) scrollBy(0, -12); else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-block]');
+  if (!over || over === drag) return;
+  const all = [...$('blocks').children];
+  over[all.indexOf(drag) < all.indexOf(over) ? 'after' : 'before'](drag);
+});
+const drop = () => {
+  if (!drag) return;
+  drag.classList.remove('dragging'); drag = null;
+  setSettings({order:[...$('blocks').children].map(b => b.dataset.block)});
+};
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 $('where').onclick = e => {
   const b = e.target.closest('[data-bank]'); if (!b || loading()) return;
   setSettings({where:{...S.settings.where, [b.dataset.cat]:b.dataset.bank}});
@@ -359,7 +448,8 @@ $('where').onclick = e => {
 // only one dropdown open at a time, and a tap elsewhere closes it
 document.addEventListener('click', e => document.querySelectorAll('.drop[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 $('list').onclick = e => {
-  const b = e.target.closest('[data-del]'); if (!b || loading()) return;
+  const b = e.target.closest('button'); if (!b || loading()) return;
+  if (b.dataset.edit) return editCard(b.dataset.edit);
   const item = S.items.find(x => x.id === b.dataset.del);
   del(item.id); toast('Entry deleted', () => put(item));
 };
