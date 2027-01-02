@@ -93,16 +93,25 @@ dialog .drop>div button::before{content:none}
 .dragging{opacity:.5}
 .spark{position:fixed;left:50%;top:45%;width:10px;height:10px;border-radius:3px;z-index:9;pointer-events:none}
 @media(max-width:600px){#blocks{grid-template-columns:minmax(0,1fr)}.block{padding:14px}}
+.foot{text-align:center;margin-top:16px}
+.env{--k:var(--cfood)}.c-ride{--k:var(--cride)}.c-me{--k:var(--cme)}
+.pie{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.donut{width:130px;height:130px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,#0000 47%,#000 48%);mask:radial-gradient(circle,#0000 47%,#000 48%)}
+.key{flex:1;min-width:140px}.key div{display:flex;align-items:center;gap:8px;padding:4px 0}.key b{margin-left:auto}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--c)}
+.should{margin-top:12px;display:grid;gap:6px}
+.should div{padding:8px 12px;border-radius:10px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);text-transform:lowercase}
+@media(max-width:800px){aside{background:none;border:0;box-shadow:none;padding:0}aside .foot{margin:0}}
 </style>
 </head>
 <body>
 <main>
 <aside>
   <div class="stack"><button class="dash" data-open="add">+ add expense</button><button class="dash" data-open="income">+ add income</button></div>
-<div style="margin-top:24px"><button id="custom">customize</button></div>
+<div class="foot"><button class="small" id="custom">⚙ customize</button></div>
 </aside>
 <div class="sheet">
-  <header><button class="small" id="arrange">arrange blocks</button><div class="mute"><span id="hello"></span><span id="who"></span></div><h1 id="title">budget</h1></header>
+  <header><button class="small" id="arrange" hidden>done arranging</button><div class="mute"><span id="hello"></span><span id="who"></span></div><h1 id="title">budget</h1></header>
   <div id="blocks">
     <section class="block" data-block="budget"><span class="grip">⠿ drag to move</span><div class="headrow"><h2>Your budget</h2><button class="small" id="move">⇄ move money</button></div><div id="budgets"></div></section>
     <section class="block" data-block="top"><span class="grip">⠿ drag to move</span><h2>Top spending this month</h2><div id="top"></div></section>
@@ -129,7 +138,7 @@ const FIREBASE_CONFIG = {
   appId: "1:774419683232:web:5713bf94efe7750b52b6c5"
 };
 const KEY = 'budgetTracker';
-const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, where:{}, tab:'', heading:'', order:[], tags:['food','transportation','grab','social','cats','date','loan']};
+const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, where:{}, tab:'', heading:'', colors:{}, order:[], tags:['food','transportation','grab','social','cats','date','loan']};
 const NAMES = {food:'Food', ride:'Transportation', me:'Personal', save:'Savings', allow:'Allowance', salary:'Salary', gift:'Gift'};
 const CATS = ['food','ride','me','save'];
 const $ = id => document.getElementById(id);
@@ -197,7 +206,7 @@ function setSettings(v) {
   changed();
 }
 function toast(msg, fn) {
-  undo = fn; $('toast').firstElementChild.textContent = msg; $('toast').hidden = false;
+  undo = fn; $('toast').querySelector('button').hidden = !fn; $('toast').firstElementChild.textContent = msg; $('toast').hidden = false;
   clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 5000);
 }
 // every new entry goes through here
@@ -208,6 +217,8 @@ function add(v, msg) {
 }
 
 // ---- screen ----
+const KCOL = {food:'#c9663f', ride:'#3a78a8', me:'#86507a'};
+const colorOf = k => k === 'accent' ? accent() : S.settings.colors[k] || KCOL[k];
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONS = {
   food:svg('M6 3v6a2 2 0 004 0V3M8 3v18M17 21V3c-2 1-3 4-3 8h3'),
@@ -251,6 +262,7 @@ function render() {
   root.dataset.theme = night ? 'night' : '';
   document.title = set.tab || 'Budget Tracker';
   root.style.setProperty('--acc', acc);
+  Object.keys(KCOL).forEach(k => root.style.setProperty('--c' + k, colorOf(k)));
   const [r,g,bl] = [1,3,5].map(i => parseInt(acc.slice(i, i+2), 16));
   root.style.setProperty('--on', r*.3 + g*.59 + bl*.11 > 150 ? '#222' : '#fff');
   const have = saved(), share = set.goal > 0 ? Math.max(0, Math.min(100, have / set.goal * 100)) : 0;
@@ -267,12 +279,20 @@ function render() {
     return `<div class="spot"><div>${NAMES[c]}<b>${peso(available(c))}</b></div>
       <details class="drop"><summary${BANKS[at] ? ` style="--c:${BANKS[at]}"` : ''}>${BANKS[at] ? at : 'choose'}</summary>
       <div>${Object.entries(BANKS).map(([n,col]) => `<button style="--c:${col}" data-cat="${c}" data-bank="${n}">${n}</button>`).join('')}</div></details></div>`;
-  }).join('');
+  }).join('') + `<div class="should">${Object.keys(BANKS).map(n => {
+    const held = CATS.filter(c => S.settings.where[c] === n);
+    return held.length ? `<div style="--c:${BANKS[n]}">Your ${n} should have <b>${peso(total(held, available))}</b></div>` : '';
+  }).join('')}</div>`;
   const by = {};
   S.items.filter(i => !i.type && !i.move && !i.dep && i.date.startsWith(today().slice(0,7)))
     .forEach(i => { const t = tagOf(i) || 'untagged'; by[t] = round((by[t] || 0) + i.amt); });
   const top = Object.entries(by).sort((a,b) => b[1] - a[1]).slice(0,3);
-  $('top').innerHTML = top.map(([t,v]) => `<div class="headrow" style="margin:0"><span>${esc(t)}</span><b>${peso(v)}</b></div><div class="bar"><i style="width:${v / top[0][1] * 100}%"></i></div>`).join('') || '<p class="mute">No spending yet this month.</p>';
+  const sum = total(top, x => x[1]), shade = [100, 60, 30].map(n => `color-mix(in srgb, var(--acc) ${n}%, var(--card))`);
+  let at = 0;
+  const slices = top.map(([,v], i) => `${shade[i]} ${at}% ${at += v / sum * 100}%`);
+  $('top').innerHTML = top.length ? `<div class="pie"><div class="donut" role="img" aria-label="Share of your top categories" style="background:conic-gradient(${slices})"></div>
+    <div class="key">${top.map(([t,v], i) => `<div><i class="dot" style="--c:${shade[i]}"></i>${esc(t)} <span class="mute">${Math.round(v / sum * 100)}%</span><b>${peso(v)}</b></div>`).join('')}</div></div>`
+    : '<p class="mute">No spending yet this month.</p>';
   if (!drag) S.settings.order.forEach(k => { const el = $('blocks').querySelector(`[data-block="${k}"]`); if (el && $('blocks').append) $('blocks').append(el); });
   const all = [...S.items].sort((a,b) => order(b, a));
   $('list').innerHTML = all.slice(0, showAll ? all.length : 6).map(e => {
@@ -334,14 +354,15 @@ function settingsCard() {
     <label for="newtag">Spending categories (tap to remove)</label>
     <div class="chips">${s.tags.filter(t => !Object.values(AUTO).includes(t)).map(t => `<button class="small" data-untag="${esc(t)}">${esc(t)} ✕</button>`).join('')}</div>
     <div class="noterow"><input id="newtag" maxlength="20" placeholder="new category"><button class="small" data-addtag>add</button></div>
-    <label for="s-color">Accent color</label>
-    <div class="noterow"><input id="s-color" type="color" data-color value="${accent()}" style="width:56px;height:44px;padding:4px"><input id="s-hex" data-color maxlength="7" value="${accent()}" aria-label="Hex color"></div>
+    ${[['accent','Accent color'],['food','Food color'],['ride','Transportation color'],['me','Personal color']].map(([k,text]) => `<label for="hex-${k}">${text}</label>
+    <div class="noterow"><input id="pick-${k}" type="color" data-color="${k}" value="${colorOf(k)}" aria-label="${text} picker" style="width:56px;height:44px;padding:4px;flex:none"><input id="hex-${k}" data-color="${k}" maxlength="7" value="${colorOf(k)}"></div>`).join('')}
     <button data-night aria-pressed="${isNight()}" ${isNight() ? 'class="solid"' : ''}>Night mode</button>
     <h2 style="margin-top:20px">Sync</h2>
     ${u ? `<p class="mute">Signed in as ${esc(u.email)}</p><button data-out>Sign out</button>`
         : `<input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button class="solid" data-in>Sign in</button>
            <p class="mute" id="hint" role="alert">${auth ? 'Same login as your book tracker.' : 'Sync can’t load here. Open the page from your GitHub site.'}</p>`}
-    <div class="grid"><button data-backup>Download backup</button></div>`);
+    <div class="grid"><button data-arrange>Arrange blocks</button><button data-backup>Download backup</button></div>
+    <button class="solid" data-done>Save &amp; close</button>`);
 }
 
 function save(kind) {
@@ -374,6 +395,17 @@ pop.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if ('close' in d) shut();
+  if ('done' in d) {
+    if (loading()) return;
+    // read the text and number fields again, in case the phone didn't register the last edit
+    const v = {};
+    pop.querySelectorAll('[data-set]').forEach(i => { const n = parseFloat(i.value); if (n > 0 || (i.dataset.set === 'goal' && n === 0)) v[i.dataset.set] = n; });
+    pop.querySelectorAll('[data-text]').forEach(i => v[i.dataset.text] = i.value.trim());
+    setSettings(v);
+    pop.querySelectorAll('input[id^="hex-"]').forEach(setColor);
+    shut(); toast('Settings saved ✓');
+  }
+  if ('arrange' in d) { shut(); arrange(true); }
   if (d.back) d.back === 'income' ? incomeMenu() : expenseMenu();
   if (d.spend) expenseCard(d.spend);
   if (d.income) incomeCard(d.income);
@@ -403,12 +435,14 @@ pop.addEventListener('input', e => {
   const [whole, ...rest] = e.target.value.replace(/[^\d.]/g, '').split('.');
   e.target.value = whole + (rest.length ? '.' + rest.join('').slice(0, 2) : '');
 });
+function setColor(el) {
+  const k = el.dataset.color, c = el.value;
+  if (!/^#[0-9a-f]{6}$/i.test(c) || c === colorOf(k) || loading()) return;
+  setSettings(k === 'accent' ? {accent:c} : {colors:{...S.settings.colors, [k]:c}});
+  $('pick-' + k).value = $('hex-' + k).value = c;
+}
 pop.addEventListener('change', e => {
-  if ('color' in e.target.dataset) {
-    const c = e.target.value;
-    if (/^#[0-9a-f]{6}$/i.test(c)) { setSettings({accent:c}); $('s-color').value = $('s-hex').value = c; }
-    return;
-  }
+  if (e.target.dataset.color) return setColor(e.target);
   const text = e.target.dataset.text;
   if (text) { if (!loading()) setSettings({[text]:e.target.value.trim()}); return; }
   const k = e.target.dataset.set, v = parseFloat(e.target.value);
@@ -418,11 +452,8 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.datase
 $('move').onclick = () => moveCard('food', 'ride');
 $('deposit').onclick = () => moveCard('food', 'save');
 $('custom').onclick = settingsCard;
-$('arrange').onclick = () => {
-  const on = $('arrange').textContent === 'arrange blocks';
-  $('arrange').textContent = on ? 'done arranging' : 'arrange blocks';
-  $('blocks').className = on ? 'arranging' : '';
-};
+const arrange = on => { $('arrange').hidden = !on; $('blocks').className = on ? 'arranging' : ''; };
+$('arrange').onclick = () => arrange(false);
 $('blocks').addEventListener('pointerdown', e => {
   const grip = e.target.closest('.grip'); if (!grip) return;
   e.preventDefault(); drag = grip.parentNode; drag.classList.add('dragging');
