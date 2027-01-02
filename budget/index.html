@@ -16,7 +16,22 @@ aside{padding:20px;position:sticky;top:12px;max-height:calc(100vh - 24px);overfl
 .sheet{padding:clamp(20px,3.5vw,48px);min-height:calc(100vh - 24px)}
 h1{font:400 clamp(3rem,9vw,5.5rem)/1 'Instrument Serif',serif;margin:0 0 24px}
 h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px}
-h1,button,label,.mute{text-transform:lowercase}
+button,label,summary,.mute{text-transform:lowercase}
+h1{overflow-wrap:anywhere}
+h3{font-size:.85rem;font-weight:600;color:var(--mute);text-transform:lowercase;margin:0 0 6px}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.headrow h2{margin:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:24px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.spot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);text-transform:lowercase}
+.spot:last-child{border:0}.spot b{display:block}
+.drop{position:relative;flex:none}
+.drop summary{list-style:none;cursor:pointer;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:30px;border:1px solid var(--c,var(--line));color:var(--c,var(--mute));background:color-mix(in srgb,var(--c,transparent) 12%,transparent)}
+.drop summary::-webkit-details-marker{display:none}.drop summary::after{content:" ▾"}
+.drop>div{position:absolute;right:0;bottom:calc(100% + 6px);z-index:6;width:140px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002}
+.drop>div button{display:flex;align-items:center;gap:8px;border:0;padding:7px 10px;font-size:.9rem}
+.drop>div button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.four{grid-template-columns:1fr 1fr}
+@media(max-width:600px){.duo{grid-template-columns:1fr}}
 .serif,.big{font:400 2.4rem/1.1 'Instrument Serif',serif;margin:0}
 .big{font-size:3rem}
 .mute{color:var(--mute);font-size:.9rem;margin:4px 0}
@@ -24,7 +39,7 @@ h1,button,label,.mute{text-transform:lowercase}
 .bar i{display:block;height:100%;background:currentColor;border-radius:9px;transition:width .6s}
 .bar{color:var(--acc)}.g{color:var(--g)}.y{color:var(--y)}.o{color:var(--o)}.r{color:var(--r)}
 .noterow{display:flex;gap:8px;align-items:center}.noterow button{flex:none}
-button,input,textarea,select{font:inherit;font-size:16px;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 13px;width:100%;min-width:0}
+button,input,select{font:inherit;font-size:16px;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 13px;width:100%;min-width:0}
 button{cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
 @media(hover:hover){button:hover{border-color:var(--acc)}}button:active{transform:scale(.94)}
 .solid,.dash{border:1.5px dashed var(--acc);color:var(--acc);font-weight:700}
@@ -34,8 +49,6 @@ button{cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
 #amt{font:400 2.8rem 'Instrument Serif',serif;text-align:center}
 dialog{outline:none}dialog input,dialog select{margin-bottom:8px}.solid{margin-top:4px}
 .move{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
-.notehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 4px}.notehead label{margin:0}.notehead .small{font-size:.7rem;padding:1px 9px}
-textarea{display:block;resize:none;overflow:hidden;padding:6px 10px}
 ul{list-style:none;padding:0;margin:0}
 li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 li div{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -67,18 +80,16 @@ aside .stack{display:none}
 <main>
 <aside>
   <div class="stack"><button class="dash" data-open="add">+ add expense</button><button class="dash" data-open="income">+ add income</button></div>
-  <h2 class="serif" style="text-transform:none;letter-spacing:0">savings</h2>
-  <div class="big" id="savings"></div>
-  <div id="goal"></div>
-  <button class="dash" id="deposit" style="margin:8px 0">deposit to savings</button>
-  <div class="notehead"><label for="note">where is this money?</label><button class="small" id="saveNote">save</button></div>
-  <textarea id="note" rows="1" placeholder="e.g. bank and amount"></textarea>
-  <div style="margin-top:24px"><button id="custom">customize</button></div>
+<div style="margin-top:24px"><button id="custom">customize</button></div>
 </aside>
 <div class="sheet">
-  <header><div class="mute"><span id="hello"></span><span id="who"></span></div><h1>budget</h1></header>
-  <section><div id="budgets"></div><button class="small" id="move" style="margin-top:14px">⇄ move money</button></section>
+  <header><div class="mute"><span id="hello"></span><span id="who"></span></div><h1 id="title">budget</h1></header>
+  <section><div class="headrow"><h2>Your budget</h2><button class="small" id="move">⇄ move money</button></div><div id="budgets"></div></section>
   <section><h2>History</h2><ul id="list"></ul><button class="small" id="more" style="margin-top:12px">show all</button></section>
+  <div class="duo">
+    <div class="box"><h2>Savings</h2><div class="big" id="savings"></div><div id="goal"></div><button class="dash" id="deposit" style="margin-top:8px">deposit to savings</button></div>
+    <div class="box"><h2>Where my money is</h2><div id="where"></div></div>
+  </div>
 </div>
 </main>
 <div id="dock"><button class="dash" data-open="add">+ add expense</button><button class="dash" data-open="income">+ add income</button></div>
@@ -98,8 +109,8 @@ const FIREBASE_CONFIG = {
   appId: "1:774419683232:web:5713bf94efe7750b52b6c5"
 };
 const KEY = 'budgetTracker';
-const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, note:'', tab:''};
-const NAMES = {food:'Food', ride:'Transpo', me:'Personal', save:'Savings', allow:'Allowance', salary:'Salary', gift:'Gift'};
+const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, where:{}, tab:'', heading:''};
+const NAMES = {food:'Food', ride:'Transportation', me:'Personal', save:'Savings', allow:'Allowance', salary:'Salary', gift:'Gift'};
 const CATS = ['food','ride','me','save'];
 const $ = id => document.getElementById(id);
 
@@ -108,7 +119,7 @@ try {
   const o = JSON.parse(localStorage.getItem(KEY));
   if (o) S = {settings:{...DEF, ...o.settings}, items:o.items || [...(o.expenses || []), ...(o.income || [])]};
 } catch {}
-let auth = null, col = null, ready = !window.firebase, showAll = false, noteEdited = false, undo, timer, stop;
+let auth = null, col = null, ready = !window.firebase, showAll = false, undo, timer, stop;
 
 const round = n => Math.round(n * 100) / 100;
 const peso = n => (n < 0 ? '−₱' : '₱') + Math.abs(n).toLocaleString('en-PH', {maximumFractionDigits:2});
@@ -177,8 +188,8 @@ function add(v, msg) {
 }
 
 // ---- screen ----
-// the note box is only as tall as its text
-const fitNote = () => { const n = $('note'); if (!n.style) return; n.style.height = 'auto'; n.style.height = n.scrollHeight + 2 + 'px'; };
+const BANKS = {gcash:'#3a78c2', maribank:'#d9762b', maya:'#3f9a62', cash:'#8a8a8a'};
+
 const OLD = {sage:'#4d7a5a', plum:'#86507a'}; // colours picked in earlier versions
 const isNight = () => S.settings.night ?? S.settings.theme === 'night';
 const accent = () => S.settings.accent || OLD[S.settings.theme] || (isNight() ? '#ee8066' : '#d4553a');
@@ -189,7 +200,7 @@ function card(cat, title) {
   // the bar drains as you spend, and fills red once overspent
   const width = left < 0 ? 100 : Math.min(100, share * 100);
   const trips = cat === 'ride' && left > 0 ? `, ${Math.floor(left / S.settings.fare)} trips left` : '';
-  return `<div><h2>${title}</h2><div class="big ${tone}">${peso(left)}</div>
+  return `<div><h3>${title}</h3><div class="big ${tone}">${peso(left)}</div>
     <p class="mute">${left < 0 ? 'overspent from' : 'left of'} ${peso(budget)}${trips}</p>
     <div class="bar ${tone}" role="img" aria-label="${peso(left)} left"><i style="width:${width}%"></i></div>
     <p class="mute">${peso(used)} used${since ? ' since ' + nice(since) : ''}${owed > 0 ? `, ${peso(owed)} overspend deducted` : ''}</p></div>`;
@@ -207,10 +218,15 @@ function render() {
     : '<p class="mute">Set a yearly goal in customize.</p>';
   const now = new Date(), h = now.getHours();
   $('hello').textContent = `good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'} · ${now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}`;
-  $('budgets').innerHTML = card('food', 'Food this week') + card('ride', 'Transpo this week') + card('me', 'Personal this month');
+  $('budgets').innerHTML = card('food', 'Food this week') + card('ride', 'Transportation this week') + card('me', 'Personal this month');
   $('savings').textContent = peso(saved());
-  if (!noteEdited) $('note').value = S.settings.note;
-  fitNote();
+  $('title').textContent = S.settings.heading || 'budget';
+  $('where').innerHTML = ['me','ride','food','save'].map(c => {
+    const at = S.settings.where[c];
+    return `<div class="spot"><div>${NAMES[c]}<b>${peso(available(c))}</b></div>
+      <details class="drop"><summary${BANKS[at] ? ` style="--c:${BANKS[at]}"` : ''}>${BANKS[at] ? at : 'choose'}</summary>
+      <div>${Object.entries(BANKS).map(([n,col]) => `<button style="--c:${col}" data-cat="${c}" data-bank="${n}">${n}</button>`).join('')}</div></details></div>`;
+  }).join('');
   const all = [...S.items].sort((a,b) => order(b, a));
   $('list').innerHTML = all.slice(0, showAll ? all.length : 6).map(e => {
     const f = flow(e);
@@ -234,7 +250,7 @@ const oops = msg => {
 };
 const numField = (id, extra = '') => `<input id="${id}" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="₱0" aria-label="Amount in pesos" ${extra}>`;
 const dateField = `<label for="date">Date</label><input id="date" type="date" value="" max="">`;
-const choices = (attr, list) => `<div class="grid">${list.map(c => `<button data-${attr}="${c}">${NAMES[c]}</button>`).join('')}</div>`;
+const choices = (attr, list) => `<div class="grid ${list.length === 4 ? 'four' : ''}">${list.map(c => `<button data-${attr}="${c}">${NAMES[c]}</button>`).join('')}</div>`;
 const saveButton = (kind, text = 'Save & close') => `<p class="mute" id="hint" role="alert"></p><button class="solid" data-save="${kind}">${text}</button>`;
 const withDate = () => { $('date').value = $('date').max = today(); };
 
@@ -248,7 +264,7 @@ function expenseCard(cat) {
 function incomeCard(type) {
   const s = S.settings;
   const amount = type === 'allow'
-    ? `<div class="big">${peso(s.food + s.ride)}</div><p class="mute">Food ${peso(s.food)}, transpo ${peso(s.ride)}</p>`
+    ? `<div class="big">${peso(s.food + s.ride)}</div><p class="mute">Food ${peso(s.food)}, transportation ${peso(s.ride)}</p>`
     : numField('amt') + dateField;
   show(`${NAMES[type]} received`, amount + saveButton(type, 'Add'), 'income');
   if (type !== 'allow') { withDate(); $('amt').focus(); }
@@ -261,7 +277,7 @@ function moveCard(from, to) {
 function settingsCard() {
   const s = S.settings, u = auth && auth.currentUser;
   const field = (k, text) => `<label for="s-${k}">${text}</label>${numField('s-' + k, `data-set="${k}" value="${s[k]}"`)}`;
-  show('Customize', `<label for="s-tab">Tab title</label><input id="s-tab" data-tab maxlength="40" value="${esc(s.tab)}" placeholder="Budget Tracker">${field('food','Weekly food')}${field('ride','Weekly transpo')}${field('me','Personal from each salary')}${field('fare','Fare per trip')}${field('goal','Yearly savings goal')}
+  show('Customize', `<label for="s-heading">Page heading</label><input id="s-heading" data-text="heading" maxlength="30" value="${esc(s.heading)}" placeholder="budget"><label for="s-tab">Tab title</label><input id="s-tab" data-text="tab" maxlength="40" value="${esc(s.tab)}" placeholder="Budget Tracker">${field('food','Weekly food')}${field('ride','Weekly transportation')}${field('me','Personal from each salary')}${field('fare','Fare per trip')}${field('goal','Yearly savings goal')}
     <p class="mute">New budgets apply the next time you add income.</p>
     <label for="s-color">Accent color</label>
     <div class="noterow"><input id="s-color" type="color" data-color value="${accent()}" style="width:56px;height:44px;padding:4px"><input id="s-hex" data-color maxlength="7" value="${accent()}" aria-label="Hex color"></div>
@@ -276,7 +292,7 @@ function settingsCard() {
 function save(kind) {
   if (loading()) return;
   const s = S.settings;
-  if (kind === 'allow') return add({type:kind, amt:s.food + s.ride, food:s.food, ride:s.ride}, () => `Allowance added. Food ${peso(available('food'))}, transpo ${peso(available('ride'))}`);
+  if (kind === 'allow') return add({type:kind, amt:s.food + s.ride, food:s.food, ride:s.ride}, () => `Allowance added. Food ${peso(available('food'))}, transportation ${peso(available('ride'))}`);
   const amt = parseFloat($('amt').value);
   if (!(amt > 0)) return oops('Enter an amount first.');
   if (kind === 'move') {
@@ -303,7 +319,7 @@ pop.addEventListener('click', e => {
   if (d.save) save(d.save);
   if (d.trips && !loading()) {
     const amt = S.settings.fare * d.trips;
-    add({cat:'ride', amt, name:'Commute'}, () => `Deducted ${peso(amt)} from Transpo`);
+    add({cat:'ride', amt, name:'Commute'}, () => `Deducted ${peso(amt)} from Transportation`);
   }
   if ('night' in d) { setSettings({night:!isNight()}); settingsCard(); }
   if ('in' in d && !auth) oops('Sync can’t load here. Open the page from your GitHub site.');
@@ -327,7 +343,8 @@ pop.addEventListener('change', e => {
     if (/^#[0-9a-f]{6}$/i.test(c)) { setSettings({accent:c}); $('s-color').value = $('s-hex').value = c; }
     return;
   }
-  if ('tab' in e.target.dataset) { if (!loading()) setSettings({tab:e.target.value.trim()}); return; }
+  const text = e.target.dataset.text;
+  if (text) { if (!loading()) setSettings({[text]:e.target.value.trim()}); return; }
   const k = e.target.dataset.set, v = parseFloat(e.target.value);
   if (k && (v > 0 || (k === 'goal' && v === 0)) && !loading()) setSettings({[k]:v});
 });
@@ -335,13 +352,12 @@ document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.datase
 $('move').onclick = () => moveCard('food', 'ride');
 $('deposit').onclick = () => moveCard('food', 'save');
 $('custom').onclick = settingsCard;
-$('note').oninput = () => { noteEdited = true; $('saveNote').textContent = 'save'; fitNote(); };
-addEventListener('resize', fitNote);
-$('saveNote').onclick = () => {
-  if (loading()) return;
-  noteEdited = false; setSettings({note:$('note').value});
-  $('saveNote').textContent = 'saved ✓';
+$('where').onclick = e => {
+  const b = e.target.closest('[data-bank]'); if (!b || loading()) return;
+  setSettings({where:{...S.settings.where, [b.dataset.cat]:b.dataset.bank}});
 };
+// only one dropdown open at a time, and a tap elsewhere closes it
+document.addEventListener('click', e => document.querySelectorAll('.drop[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 $('list').onclick = e => {
   const b = e.target.closest('[data-del]'); if (!b || loading()) return;
   const item = S.items.find(x => x.id === b.dataset.del);
