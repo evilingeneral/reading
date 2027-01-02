@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Budget Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eeede8;--card:#fffefb;--ink:#3a3a3c;--mute:#85827d;--line:#e6e3dc;--acc:#d4553a;--on:#fff;--g:#4d7a5a;--y:#9a7b1f;--o:#b35c1e;--r:#b0463c}
+[data-theme=night]{--bg:#141416;--card:#1e1e21;--ink:#ecebe7;--mute:#9c9993;--line:#34343a;--g:#8cbf9a;--y:#d6b861;--o:#e09258;--r:#e5857a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;padding:12px}
+main{max-width:1260px;margin:auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+aside,.sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 24px #00000012;min-width:0}
+aside{padding:20px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.sheet{padding:clamp(20px,3.5vw,48px);min-height:calc(100vh - 24px)}
+h1{font:400 clamp(3rem,9vw,5.5rem)/1 'Instrument Serif',serif;margin:0 0 24px}
+h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px}
+h1,button,label,.mute{text-transform:lowercase}
+.serif,.big{font:400 2.4rem/1.1 'Instrument Serif',serif;margin:0}
+.big{font-size:3rem}
+.mute{color:var(--mute);font-size:.9rem;margin:4px 0}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:currentColor;border-radius:9px;transition:width .6s}
+.bar{color:var(--acc)}.g{color:var(--g)}.y{color:var(--y)}.o{color:var(--o)}.r{color:var(--r)}
+.noterow{display:flex;gap:8px;align-items:center}.noterow button{flex:none}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 13px;width:100%;min-width:0}
+button{cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+@media(hover:hover){button:hover{border-color:var(--acc)}}button:active{transform:scale(.94)}
+.solid,.dash{border:1.5px dashed var(--acc);color:var(--acc);font-weight:700}
+.small{width:auto;font-size:.8rem;padding:4px 12px;border-radius:30px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}
+.stack{display:grid;gap:10px;margin-bottom:24px}
+#amt{font:400 2.8rem 'Instrument Serif',serif;text-align:center}
+dialog{outline:none}dialog input,dialog select{margin-bottom:8px}.solid{margin-top:4px}
+.move{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.notehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 4px}.notehead label{margin:0}.notehead .small{font-size:.7rem;padding:1px 9px}
+textarea{display:block;resize:none;overflow:hidden;padding:6px 10px}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 2px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(440px,94vw);max-height:86vh;padding:22px}
+dialog h2{text-align:center;padding:0 36px}
+dialog .big{text-align:center}
+.arrow,.x{position:absolute;top:14px;width:auto;border:0;padding:2px 10px;color:var(--mute);font-size:1.2rem}
+.arrow{left:12px}.x{right:12px}
+dialog[open]{animation:in .25s ease-out}dialog.out{animation:in .16s ease-in reverse forwards}
+dialog::backdrop{background:#0006}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#dock{display:none}
+#toast{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:420px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--card);border-radius:14px;padding:10px 14px}
+@media(max-width:800px){
+body{padding:8px 8px 96px}
+main{grid-template-columns:minmax(0,1fr);gap:12px}
+aside{position:static;max-height:none;order:2}
+.sheet{padding:20px 16px;min-height:0}
+aside .stack{display:none}
+#dock{display:flex;justify-content:center;gap:10px;position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+#dock button{width:auto;pointer-events:auto;background:var(--acc);color:var(--on);border:0;border-radius:30px;padding:11px 20px}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<aside>
+  <div class="stack"><button class="dash" data-open="add">+ add expense</button><button class="dash" data-open="income">+ add income</button></div>
+  <h2 class="serif" style="text-transform:none;letter-spacing:0">savings</h2>
+  <div class="big" id="savings"></div>
+  <div id="goal"></div>
+  <button class="dash" id="deposit" style="margin:8px 0">deposit to savings</button>
+  <div class="notehead"><label for="note">where is this money?</label><button class="small" id="saveNote">save</button></div>
+  <textarea id="note" rows="1" placeholder="e.g. bank and amount"></textarea>
+  <div style="margin-top:24px"><button id="custom">customize</button></div>
+</aside>
+<div class="sheet">
+  <header><div class="mute"><span id="hello"></span><span id="who"></span></div><h1>budget</h1></header>
+  <section><div id="budgets"></div><button class="small" id="move" style="margin-top:14px">⇄ move money</button></section>
+  <section><h2>History</h2><ul id="list"></ul><button class="small" id="more" style="margin-top:12px">show all</button></section>
+</div>
+</main>
+<div id="dock"><button class="dash" data-open="add">+ add expense</button><button class="dash" data-open="income">+ add income</button></div>
+<dialog id="pop" tabindex="-1"></dialog>
+<div id="toast" role="status" hidden><span></span><button class="small">Undo</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDERxnQKJgVzVKCbVKRZDqdLQTHe5y43jo",
+  authDomain: "trackers-99b07.firebaseapp.com",
+  projectId: "trackers-99b07",
+  storageBucket: "trackers-99b07.firebasestorage.app",
+  messagingSenderId: "774419683232",
+  appId: "1:774419683232:web:5713bf94efe7750b52b6c5"
+};
+const KEY = 'budgetTracker';
+const DEF = {food:1100, ride:400, me:4000, fare:40, accent:'', goal:0, note:'', tab:''};
+const NAMES = {food:'Food', ride:'Transpo', me:'Personal', save:'Savings', allow:'Allowance', salary:'Salary', gift:'Gift'};
+const CATS = ['food','ride','me','save'];
+const $ = id => document.getElementById(id);
+
+let S = {settings:{...DEF}, items:[]};
+try {
+  const o = JSON.parse(localStorage.getItem(KEY));
+  if (o) S = {settings:{...DEF, ...o.settings}, items:o.items || [...(o.expenses || []), ...(o.income || [])]};
+} catch {}
+let auth = null, col = null, ready = !window.firebase, showAll = false, noteEdited = false, undo, timer, stop;
+
+const round = n => Math.round(n * 100) / 100;
+const peso = n => (n < 0 ? '−₱' : '₱') + Math.abs(n).toLocaleString('en-PH', {maximumFractionDigits:2});
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const nice = d => new Date(d + 'T00:00').toLocaleDateString('en-PH', {month:'short', day:'numeric'});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const total = (a, f) => round(a.reduce((t,x) => t + f(x), 0));
+const order = (a,b) => a.date.localeCompare(b.date) || a.at - b.at;
+const fail = () => alert('Something didn’t sync. Check your connection and Firestore rules.');
+
+// ---- money math ----
+// transfers (and older “deposit” entries) move money between two places
+const flow = i => i.dep ? {from:i.cat, to:'save'} : i.move ? i : null;
+const net = (i, c) => { const f = flow(i); return f ? ((f.to === c) - (f.from === c)) * i.amt : 0; };
+const spent = (i, c) => !i.type && !i.dep && i.cat === c ? i.amt : 0;
+const saved = () => total(S.items, i => (i.type === 'salary' ? i.amt - i.budget : i.type === 'gift' ? i.amt : 0) + net(i, 'save') - spent(i, 'save'));
+
+// A budget runs from one income to the next, starting at ₱0 before the first.
+// Overspending carries over; leftovers reset.
+function balance(cat) {
+  const type = cat === 'me' ? 'salary' : 'allow';
+  const periods = [null, ...S.items.filter(i => i.type === type).sort(order)];
+  let b, owed = 0;
+  periods.forEach((p, n) => {
+    const next = periods[n + 1];
+    const mine = S.items.filter(i => (!p || order(i, p) > 0) && (!next || order(i, next) < 0));
+    const base = !p ? 0 : type === 'salary' ? p.budget : p[cat] ?? S.settings[cat];
+    const budget = round(base + total(mine, i => net(i, cat)) - owed);
+    const used = total(mine, i => spent(i, cat));
+    b = {budget, used, owed, left:round(budget - used), since:p && p.date};
+    // anything moved in before the first income is kept too
+    owed = p ? Math.max(0, -b.left) : -b.left;
+  });
+  return b;
+}
+const available = c => c === 'save' ? saved() : balance(c).left;
+
+// ---- saving ----
+const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const changed = () => { cache(); render(); };
+const loading = () => { if (!ready) alert('Still loading your data. Try again in a moment.'); return !ready; };
+function put(item) {
+  S.items = [...S.items.filter(x => x.id !== item.id), item];
+  if (col) col.doc(item.id).set(item).catch(fail);
+  changed();
+}
+function del(id) {
+  S.items = S.items.filter(x => x.id !== id);
+  if (col) col.doc(id).delete().catch(fail);
+  changed();
+}
+function setSettings(v) {
+  Object.assign(S.settings, v);
+  if (col) col.doc('settings').set(S.settings).catch(fail);
+  changed();
+}
+function toast(msg, fn) {
+  undo = fn; $('toast').firstElementChild.textContent = msg; $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 5000);
+}
+// every new entry goes through here
+function add(v, msg) {
+  const item = {id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), at:Date.now(), date:today(), ...v};
+  put(item); shut();
+  toast(msg(), () => del(item.id));
+}
+
+// ---- screen ----
+// the note box is only as tall as its text
+const fitNote = () => { const n = $('note'); if (!n.style) return; n.style.height = 'auto'; n.style.height = n.scrollHeight + 2 + 'px'; };
+const OLD = {sage:'#4d7a5a', plum:'#86507a'}; // colours picked in earlier versions
+const isNight = () => S.settings.night ?? S.settings.theme === 'night';
+const accent = () => S.settings.accent || OLD[S.settings.theme] || (isNight() ? '#ee8066' : '#d4553a');
+function card(cat, title) {
+  const {budget, used, owed, left, since} = balance(cat);
+  const share = budget > 0 ? left / budget : 0;
+  const tone = left < 0 ? 'r' : budget <= 0 ? '' : share > .6 ? 'g' : share > .3 ? 'y' : 'o';
+  // the bar drains as you spend, and fills red once overspent
+  const width = left < 0 ? 100 : Math.min(100, share * 100);
+  const trips = cat === 'ride' && left > 0 ? `, ${Math.floor(left / S.settings.fare)} trips left` : '';
+  return `<div><h2>${title}</h2><div class="big ${tone}">${peso(left)}</div>
+    <p class="mute">${left < 0 ? 'overspent from' : 'left of'} ${peso(budget)}${trips}</p>
+    <div class="bar ${tone}" role="img" aria-label="${peso(left)} left"><i style="width:${width}%"></i></div>
+    <p class="mute">${peso(used)} used${since ? ' since ' + nice(since) : ''}${owed > 0 ? `, ${peso(owed)} overspend deducted` : ''}</p></div>`;
+}
+function render() {
+  const set = S.settings, root = document.documentElement, night = isNight(), acc = accent();
+  root.dataset.theme = night ? 'night' : '';
+  document.title = set.tab || 'Budget Tracker';
+  root.style.setProperty('--acc', acc);
+  const [r,g,bl] = [1,3,5].map(i => parseInt(acc.slice(i, i+2), 16));
+  root.style.setProperty('--on', r*.3 + g*.59 + bl*.11 > 150 ? '#222' : '#fff');
+  const have = saved(), share = set.goal > 0 ? Math.max(0, Math.min(100, have / set.goal * 100)) : 0;
+  $('goal').innerHTML = set.goal > 0
+    ? `<div class="bar" role="img" aria-label="${Math.floor(share)}% of goal"><i style="width:${share}%"></i></div><p class="mute">${Math.floor(share)}% of your ${peso(set.goal)} goal for ${today().slice(0,4)}</p>`
+    : '<p class="mute">Set a yearly goal in customize.</p>';
+  const now = new Date(), h = now.getHours();
+  $('hello').textContent = `good ${h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'} · ${now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}`;
+  $('budgets').innerHTML = card('food', 'Food this week') + card('ride', 'Transpo this week') + card('me', 'Personal this month');
+  $('savings').textContent = peso(saved());
+  if (!noteEdited) $('note').value = S.settings.note;
+  fitNote();
+  const all = [...S.items].sort((a,b) => order(b, a));
+  $('list').innerHTML = all.slice(0, showAll ? all.length : 6).map(e => {
+    const f = flow(e);
+    const kind = f ? `${NAMES[f.from]} → ${NAMES[f.to]}` : NAMES[e.cat || e.type];
+    return `<li><div>${esc(e.name || kind)}<div class="mute">${kind}, ${nice(e.date)}</div></div><b>${e.type ? '+' : ''}${peso(e.amt)}</b><button class="small" data-del="${esc(e.id)}" aria-label="Delete">✕</button></li>`;
+  }).join('') || '<li class="mute">Nothing logged yet.</li>';
+  $('more').hidden = showAll || all.length <= 6;
+}
+
+// ---- pop-up cards ----
+const pop = $('pop');
+function show(title, body, back) {
+  pop.innerHTML = `${back ? `<button class="arrow" data-back="${back}" aria-label="back">←</button>` : ''}<button class="x" data-close aria-label="close">✕</button><h2>${title}</h2>${body}`;
+  if (!pop.open) pop.showModal();
+  pop.focus(); // so no choice looks pre-selected
+}
+const shut = () => { if (!pop.open) return; pop.classList.add('out'); setTimeout(() => { pop.close(); pop.classList.remove('out'); }, 160); };
+const oops = msg => {
+  $('hint').textContent = msg;
+  if (pop.animate) pop.animate([0,-10,10,-6,6,0].map(x => ({transform:`translateX(${x}px)`})), {duration:350});
+};
+const numField = (id, extra = '') => `<input id="${id}" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="₱0" aria-label="Amount in pesos" ${extra}>`;
+const dateField = `<label for="date">Date</label><input id="date" type="date" value="" max="">`;
+const choices = (attr, list) => `<div class="grid">${list.map(c => `<button data-${attr}="${c}">${NAMES[c]}</button>`).join('')}</div>`;
+const saveButton = (kind, text = 'Save & close') => `<p class="mute" id="hint" role="alert"></p><button class="solid" data-save="${kind}">${text}</button>`;
+const withDate = () => { $('date').value = $('date').max = today(); };
+
+const expenseMenu = () => show('Deduct from', choices('spend', CATS));
+const incomeMenu = () => show('What type of income?', choices('income', ['allow','salary','gift']));
+function expenseCard(cat) {
+  const trips = cat !== 'ride' ? '' : `<div class="grid">${[1,2].map(n => `<button class="small" data-trips="${n}">${n === 1 ? 'One trip' : 'Round trip'} ${peso(S.settings.fare * n)}</button>`).join('')}</div>`;
+  show(`Deduct from ${NAMES[cat]}`, `${numField('amt')}${trips}<input id="name" placeholder="Name (optional)" aria-label="Name">${dateField}${saveButton(cat)}`, 'expense');
+  withDate(); $('amt').focus();
+}
+function incomeCard(type) {
+  const s = S.settings;
+  const amount = type === 'allow'
+    ? `<div class="big">${peso(s.food + s.ride)}</div><p class="mute">Food ${peso(s.food)}, transpo ${peso(s.ride)}</p>`
+    : numField('amt') + dateField;
+  show(`${NAMES[type]} received`, amount + saveButton(type, 'Add'), 'income');
+  if (type !== 'allow') { withDate(); $('amt').focus(); }
+}
+function moveCard(from, to) {
+  const select = (id, label, val) => `<select id="${id}" aria-label="${label}">${CATS.map(c => `<option value="${c}"${c === val ? ' selected' : ''}>${NAMES[c]}</option>`).join('')}</select>`;
+  show('Move money', `<div class="move">${select('from','From',from)}<span>→</span>${select('to','To',to)}</div>${numField('amt')}${saveButton('move')}`);
+  $('amt').focus();
+}
+function settingsCard() {
+  const s = S.settings, u = auth && auth.currentUser;
+  const field = (k, text) => `<label for="s-${k}">${text}</label>${numField('s-' + k, `data-set="${k}" value="${s[k]}"`)}`;
+  show('Customize', `<label for="s-tab">Tab title</label><input id="s-tab" data-tab maxlength="40" value="${esc(s.tab)}" placeholder="Budget Tracker">${field('food','Weekly food')}${field('ride','Weekly transpo')}${field('me','Personal from each salary')}${field('fare','Fare per trip')}${field('goal','Yearly savings goal')}
+    <p class="mute">New budgets apply the next time you add income.</p>
+    <label for="s-color">Accent color</label>
+    <div class="noterow"><input id="s-color" type="color" data-color value="${accent()}" style="width:56px;height:44px;padding:4px"><input id="s-hex" data-color maxlength="7" value="${accent()}" aria-label="Hex color"></div>
+    <button data-night aria-pressed="${isNight()}" ${isNight() ? 'class="solid"' : ''}>Night mode</button>
+    <h2 style="margin-top:20px">Sync</h2>
+    ${u ? `<p class="mute">Signed in as ${esc(u.email)}</p><button data-out>Sign out</button>`
+        : `<input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username"><input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button class="solid" data-in>Sign in</button>
+           <p class="mute" id="hint" role="alert">${auth ? 'Same login as your book tracker.' : 'Sync can’t load here. Open the page from your GitHub site.'}</p>`}
+    <div class="grid"><button data-backup>Download backup</button></div>`);
+}
+
+function save(kind) {
+  if (loading()) return;
+  const s = S.settings;
+  if (kind === 'allow') return add({type:kind, amt:s.food + s.ride, food:s.food, ride:s.ride}, () => `Allowance added. Food ${peso(available('food'))}, transpo ${peso(available('ride'))}`);
+  const amt = parseFloat($('amt').value);
+  if (!(amt > 0)) return oops('Enter an amount first.');
+  if (kind === 'move') {
+    const from = $('from').value, to = $('to').value, have = available(from);
+    if (from === to) return oops('Pick two different places.');
+    if (amt > have) return oops(`${NAMES[from]} is at ${peso(have)}, so you can’t move ${peso(amt)}.`);
+    return add({move:true, from, to, amt}, () => `Moved ${peso(amt)} from ${NAMES[from]} to ${NAMES[to]}`);
+  }
+  const date = $('date').value || today();
+  if (kind === 'salary') return add({type:kind, amt, date, budget:Math.min(amt, s.me)}, () => `Salary ${peso(amt)} added`);
+  if (kind === 'gift') return add({type:kind, amt, date}, () => `Gift ${peso(amt)} added to savings`);
+  if (kind === 'save' && amt > saved()) return oops(`Savings is at ${peso(saved())}, so you can’t take ${peso(amt)}.`);
+  add({cat:kind, amt, date, name:$('name').value.trim()}, () => `Deducted ${peso(amt)} from ${NAMES[kind]}`);
+}
+
+// ---- taps and typing ----
+pop.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if ('close' in d) shut();
+  if (d.back) d.back === 'income' ? incomeMenu() : expenseMenu();
+  if (d.spend) expenseCard(d.spend);
+  if (d.income) incomeCard(d.income);
+  if (d.save) save(d.save);
+  if (d.trips && !loading()) {
+    const amt = S.settings.fare * d.trips;
+    add({cat:'ride', amt, name:'Commute'}, () => `Deducted ${peso(amt)} from Transpo`);
+  }
+  if ('night' in d) { setSettings({night:!isNight()}); settingsCard(); }
+  if ('in' in d && !auth) oops('Sync can’t load here. Open the page from your GitHub site.');
+  if ('in' in d && auth) auth.signInWithEmailAndPassword($('email').value, $('pass').value).then(shut).catch(() => alert('Sign in didn’t work. Check your email, password and connection.'));
+  if ('out' in d) auth.signOut().then(shut);
+  if ('backup' in d) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}));
+    a.download = 'budget-' + today() + '.json'; a.click();
+  }
+});
+// number fields take digits and one decimal point only
+pop.addEventListener('input', e => {
+  if (!e.target.dataset || !String(e.target.className).includes('num')) return;
+  const [whole, ...rest] = e.target.value.replace(/[^\d.]/g, '').split('.');
+  e.target.value = whole + (rest.length ? '.' + rest.join('').slice(0, 2) : '');
+});
+pop.addEventListener('change', e => {
+  if ('color' in e.target.dataset) {
+    const c = e.target.value;
+    if (/^#[0-9a-f]{6}$/i.test(c)) { setSettings({accent:c}); $('s-color').value = $('s-hex').value = c; }
+    return;
+  }
+  if ('tab' in e.target.dataset) { if (!loading()) setSettings({tab:e.target.value.trim()}); return; }
+  const k = e.target.dataset.set, v = parseFloat(e.target.value);
+  if (k && (v > 0 || (k === 'goal' && v === 0)) && !loading()) setSettings({[k]:v});
+});
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.dataset.open === 'add' ? expenseMenu() : incomeMenu());
+$('move').onclick = () => moveCard('food', 'ride');
+$('deposit').onclick = () => moveCard('food', 'save');
+$('custom').onclick = settingsCard;
+$('note').oninput = () => { noteEdited = true; $('saveNote').textContent = 'save'; fitNote(); };
+addEventListener('resize', fitNote);
+$('saveNote').onclick = () => {
+  if (loading()) return;
+  noteEdited = false; setSettings({note:$('note').value});
+  $('saveNote').textContent = 'saved ✓';
+};
+$('list').onclick = e => {
+  const b = e.target.closest('[data-del]'); if (!b || loading()) return;
+  const item = S.items.find(x => x.id === b.dataset.del);
+  del(item.id); toast('Entry deleted', () => put(item));
+};
+$('more').onclick = () => { showAll = true; render(); };
+$('toast').querySelector('button').onclick = () => { undo(); $('toast').hidden = true; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+
+if (window.firebase) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  const mark = () => $('who').textContent = auth.currentUser ? (navigator.onLine ? ' · signed in' : ' · offline') : '';
+  auth.onAuthStateChanged(mark); addEventListener('online', mark); addEventListener('offline', mark);
+  const db = firebase.firestore();
+  db.enablePersistence().catch(() => {});
+  auth.onAuthStateChanged(user => {
+    if (stop) stop();
+    col = null; ready = !user; $('toast').hidden = true;
+    if (!user) return;
+    const ref = db.collection('users').doc(user.uid).collection('budget');
+    stop = ref.onSnapshot({includeMetadataChanges:true}, snap => {
+      if (snap.empty && snap.metadata.fromCache) return;
+      const first = !ready;
+      col = ref; ready = true;
+      if (snap.empty && first) { // new cloud: upload this device
+        ref.doc('settings').set(S.settings).catch(fail);
+        S.items.forEach(i => ref.doc(i.id).set(i).catch(fail));
+        return;
+      }
+      if (first) try { localStorage.setItem(KEY + '-before-sync', JSON.stringify(S)); } catch {}
+      const next = {settings:{...DEF}, items:[]};
+      snap.forEach(d => d.id === 'settings' ? Object.assign(next.settings, d.data()) : next.items.push(d.data()));
+      S = next; changed();
+    }, fail);
+  });
+}
+</script>
+</body>
+</html>
